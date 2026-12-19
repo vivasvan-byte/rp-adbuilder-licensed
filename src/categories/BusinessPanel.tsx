@@ -33,12 +33,12 @@ export function BusinessPanel({ state, catalog, onChange }: BusinessPanelProps) 
 
   const locationOptions: SearchableOption[] = useMemo(
     () =>
-      catalog.locations.locations
-        .filter((loc) => loc.allowedCategories.includes('business'))
+      (catalog.locations?.locations ?? [])
+        .filter((loc) => Array.isArray(loc?.allowedCategories) && loc.allowedCategories.includes('business'))
         .map((loc) => ({
           value: loc.name,
           label: loc.name,
-          badge: loc.prepositions.join('/'),
+          badge: Array.isArray(loc.prepositions) ? loc.prepositions.join('/') : '',
         })),
     [catalog]
   );

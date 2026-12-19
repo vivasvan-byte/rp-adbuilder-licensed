@@ -44,12 +44,12 @@ export function RealEstatePanel({ state, catalog, onChange }: RealEstatePanelPro
 
   const locationOptions: SearchableOption[] = useMemo(
     () =>
-      catalog.locations.locations
-        .filter((loc) => loc.allowedCategories.includes('real_estate'))
+      (catalog.locations?.locations ?? [])
+        .filter((loc) => Array.isArray(loc?.allowedCategories) && loc.allowedCategories.includes('real_estate'))
         .map((loc) => ({
           value: loc.name,
           label: loc.name,
-          badge: loc.prepositions.join('/'),
+          badge: Array.isArray(loc.prepositions) ? loc.prepositions.join('/') : '',
           meta: loc.case === 'lower' ? 'lowercase' : undefined,
         })),
     [catalog]

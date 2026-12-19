@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ActiveTemplateRecord, ProtectedCatalog } from '../types/adTypes';
 
 const MOCK_TEMPLATES: ActiveTemplateRecord[] = [
@@ -192,5 +193,104 @@ describe('RPAdBuilder-Licensed Frontend UI & Server-Side Integration', () => {
     expect(screen.getByText('24/7 Discount')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Copy Template/i }));
     expect(writeText).toHaveBeenCalledWith('24/7 Store #12 is offering 20% off all items!');
+  });
+
+  it('restores an existing authenticated session safely even with malformed catalog entries and missing activeTemplates', async () => {
+    localStorage.setItem(
+      'rpad_license_session',
+      JSON.stringify({
+        sessionToken: 'existing-session-tok',
+        status: 'active',
+        isLifetime: false,
+        firstActivatedAt: '2026-12-01T00:00:00.000Z',
+        expiresAt: '2099-01-01T00:00:00.000Z',
+        sessionExpiresAt: '2099-01-01T00:00:00.000Z',
+        maxDevices: 1,
+        customerName: 'Existing Customer',
+      })
+    );
+
+    const malformedCatalog = {
+      ...MOCK_CATALOG,
+      activeTemplates: undefined,
+      locations: {
+        locations: [
+          ...MOCK_CATALOG.locations.locations,
+          // Exact malformed shape that caused TypeError: Cannot read properties of undefined (reading 'includes')
+          { name: 'Oil Well', in: true, near: true, upper: true, categories: ['real_estate'] } as unknown as ProtectedCatalog['locations']['locations'][number],
+        ],
+      },
+      items: {
+        items: [
+          ...MOCK_CATALOG.items.items,
+          { name: 'broken-item-without-raw' } as unknown as ProtectedCatalog['items']['items'][number],
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/license-verify')) {
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              status: 'active',
+              isLifetime: false,
+              firstActivatedAt: '2026-12-01T00:00:00.000Z',
+              expiresAt: '2099-01-01T00:00:00.000Z',
+              sessionExpiresAt: '2099-01-01T00:00:00.000Z',
+              maxDevices: 1,
+              customerName: 'Existing Customer',
+            }),
+            { status: 200 }
+          );
+        }
+        if (url.endsWith('/protected-ad-catalog')) {
+          return new Response(JSON.stringify({ ok: true, catalog: malformedCatalog }), { status: 200 });
+        }
+        if (url.endsWith('/protected-ad-generate')) {
+          const text = 'Selling a house. Price: Negotiable.';
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              result: { text, charCount: text.length, validations: [], hasErrors: false, copyDisabled: false },
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(JSON.stringify({ ok: false }), { status: 404 });
+      })
+    );
+
+    render(<App />);
+
+    // Must unlock directly from existing session without crashing RealEstatePanel, BusinessPanel, ItemsPanel, or TemplatesPanel
+    await waitFor(() => expect(screen.getByTestId('active-license-info')).toBeInTheDocument());
+    await waitFor(() => {
+      expect(screen.getByTestId('ad-preview')).toHaveTextContent('Selling a house. Price: Negotiable.');
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: /Business/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Other Items/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Templates/i }));
+    expect(screen.getByText(/Showing 0 of 0 active templates/i)).toBeInTheDocument();
+  });
+
+  it('renders ErrorBoundary fallback UI instead of a blank screen on unexpected render errors', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    function Boom() {
+      throw new Error('Simulated crash');
+      return null;
+    }
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText(/RP AdBuilder encountered an error/i)).toBeInTheDocument();
+    expect(screen.getByText(/Simulated crash/i)).toBeInTheDocument();
+    spy.mockRestore();
   });
 });

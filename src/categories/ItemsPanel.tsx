@@ -39,31 +39,31 @@ const ADJECTIVES: ClothingAdjective[] = [
 
 export function ItemsPanel({ state, catalog, onChange }: ItemsPanelProps) {
   const patch = (partial: Partial<ItemsTabState>) => onChange({ ...state, ...partial });
-  const ALL_ITEMS = catalog.items.items;
-  const ALL_CLOTHING = catalog.clothing.items;
-  const BRAND_COMPARISON = catalog.clothing.brandComparison;
+  const ALL_ITEMS = catalog.items?.items ?? [];
+  const ALL_CLOTHING = catalog.clothing?.items ?? [];
+  const BRAND_COMPARISON = catalog.clothing?.brandComparison ?? [];
   const CLASSIFICATIONS = catalog.classifications;
 
   const itemOptions: SearchableOption[] = useMemo(
     () =>
-      ALL_ITEMS.map((it) => ({
+      ALL_ITEMS.filter((it) => typeof it?.raw === 'string' && it.raw.length > 0).map((it) => ({
         value: it.raw,
         label: it.raw,
-        badge: it.subCategory.replace(/_/g, ' '),
+        badge: (it.subCategory ?? 'general').replace(/_/g, ' '),
       })),
     [ALL_ITEMS]
   );
 
   const clothingOptions: SearchableOption[] = useMemo(
     () =>
-      ALL_CLOTHING.map((cl) => {
+      ALL_CLOTHING.filter((cl) => typeof cl?.name === 'string' && cl.name.length > 0).map((cl) => {
         const matchingRealBrands = BRAND_COMPARISON.filter(
           (b) => b.fakeBrand && cl.name.toLowerCase().includes(b.fakeBrand.toLowerCase())
         ).map((b) => b.realBrand);
         return {
           value: cl.name,
           label: cl.name,
-          badge: `${cl.genderScope} · ${cl.category.replace(/_/g, ' ')}`,
+          badge: `${cl.genderScope ?? 'men'} · ${(cl.category ?? 'clothing').replace(/_/g, ' ')}`,
           searchTerms: matchingRealBrands,
         };
       }),
@@ -72,12 +72,12 @@ export function ItemsPanel({ state, catalog, onChange }: ItemsPanelProps) {
 
   const stallLocationOptions: SearchableOption[] = useMemo(
     () =>
-      catalog.locations.locations
-        .filter((loc) => loc.allowedCategories.includes('market_stall'))
+      (catalog.locations?.locations ?? [])
+        .filter((loc) => Array.isArray(loc?.allowedCategories) && loc.allowedCategories.includes('market_stall'))
         .map((loc) => ({
           value: loc.name,
           label: loc.name,
-          badge: loc.prepositions.join('/'),
+          badge: Array.isArray(loc.prepositions) ? loc.prepositions.join('/') : '',
         })),
     [catalog]
   );

@@ -25,27 +25,36 @@ export function TemplatesPanel({ templates }: TemplatesPanelProps) {
   const [visibleLimit, setVisibleLimit] = useState<number>(PAGE_SIZE);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const safeTemplates = useMemo(
+    () => (Array.isArray(templates) ? templates.filter((t) => t && typeof t.text === 'string') : []),
+    [templates]
+  );
+
   const uniqueGroups = useMemo(() => {
-    const groups = Array.from(new Set(templates.map((t) => t.group))).sort((a, b) =>
+    const groups = Array.from(new Set(safeTemplates.map((t) => t.group || 'Other'))).sort((a, b) =>
       a.localeCompare(b)
     );
     return ['All', ...groups];
-  }, []);
+  }, [safeTemplates]);
 
   const filteredTemplates = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return templates.filter((t) => {
-      if (!matchesCategoryFilter(t.category, categoryFilter)) return false;
-      if (groupFilter !== 'All' && t.group !== groupFilter) return false;
+    return safeTemplates.filter((t) => {
+      const cat = t.category ?? '';
+      const grp = t.group ?? '';
+      const title = t.title ?? '';
+      const text = t.text ?? '';
+      if (!matchesCategoryFilter(cat, categoryFilter)) return false;
+      if (groupFilter !== 'All' && grp !== groupFilter) return false;
       if (!q) return true;
       return (
-        t.title.toLowerCase().includes(q) ||
-        t.text.toLowerCase().includes(q) ||
-        t.group.toLowerCase().includes(q) ||
-        t.category.toLowerCase().includes(q)
+        title.toLowerCase().includes(q) ||
+        text.toLowerCase().includes(q) ||
+        grp.toLowerCase().includes(q) ||
+        cat.toLowerCase().includes(q)
       );
     });
-  }, [searchQuery, categoryFilter, groupFilter]);
+  }, [safeTemplates, searchQuery, categoryFilter, groupFilter]);
 
   const displayed = useMemo(
     () => filteredTemplates.slice(0, visibleLimit),
