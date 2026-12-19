@@ -484,10 +484,10 @@ export function ItemsPanel({ state, catalog, onChange }: ItemsPanelProps) {
                     placeholder="Search items (e.g. grand gift, pumpkin seeds, pet poodle, juice)..."
                     value={slot.selectedName}
                     options={itemOptions}
-                    allowCustomQuery
                     onChange={(val) =>
                       updateSlot(idx, {
                         selectedName: val,
+                        vipType: '',
                         variantValue: '',
                         secondVersionValue: '',
                         typeNumber: '',
@@ -503,7 +503,6 @@ export function ItemsPanel({ state, catalog, onChange }: ItemsPanelProps) {
                     placeholder="Search clothing (fake or real brand e.g. Lui Vi, Abibas, Adidas, Gucci)..."
                     value={slot.selectedName}
                     options={clothingOptions}
-                    allowCustomQuery
                     onChange={(val) => updateSlot(idx, { selectedName: val })}
                   />
                 )}
@@ -673,6 +672,34 @@ export function ItemsPanel({ state, catalog, onChange }: ItemsPanelProps) {
                           placeholder={`${selectedItem.typeRange.min}-${selectedItem.typeRange.max}`}
                           className="w-full rounded-lg border border-zinc-800 bg-[#191B20] px-2.5 py-1.5 text-xs text-zinc-100 outline-none focus:border-[#38BDF8]"
                         />
+                      </div>
+                    )}
+
+                    {(selectedItem.singular === 'VIP 1' || selectedItem.singular === 'VIP 2') && (
+                      <div className="sm:col-span-2">
+                        <span className="mb-1 block text-xs text-zinc-400">
+                          VIP Type ({selectedItem.singular})
+                        </span>
+                        <div className="flex flex-wrap gap-1.5" role="group" aria-label="VIP Type">
+                          {(['7', '15', '30'] as const).map((vt) => {
+                            const selected = slot.vipType === vt;
+                            return (
+                              <button
+                                key={vt}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => updateSlot(idx, { vipType: selected ? '' : vt })}
+                                className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                                  selected
+                                    ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]'
+                                    : 'border-zinc-800 bg-[#191B20] text-zinc-300 hover:border-zinc-700'
+                                }`}
+                              >
+                                Type {vt}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
 

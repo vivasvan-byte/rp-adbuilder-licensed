@@ -5,6 +5,7 @@ import { DatingPanel } from './categories/DatingPanel';
 import { ItemsPanel } from './categories/ItemsPanel';
 import { RealEstatePanel } from './categories/RealEstatePanel';
 import { ServicesPanel } from './categories/ServicesPanel';
+import { TemplatesPanel } from './categories/TemplatesPanel';
 import { WorkPanel } from './categories/WorkPanel';
 import { ActivationScreen } from './components/ActivationScreen';
 import { HeaderNav } from './components/HeaderNav';
@@ -147,9 +148,9 @@ export function App() {
     return () => clearInterval(interval);
   }, [licenseSession, lockToActivation]);
 
-  // Authenticated backend advertisement generation on every state/category change
+  // Authenticated backend session verification + updated policy generation on every change
   useEffect(() => {
-    if (!licenseSession || !catalog) return;
+    if (!licenseSession || !catalog || activeCategory === 'templates') return;
     let cancelled = false;
 
     const currentPayload =
@@ -289,9 +290,12 @@ export function App() {
           {activeCategory === 'services' && (
             <ServicesPanel state={services} onChange={setServices} />
           )}
+          {activeCategory === 'templates' && <TemplatesPanel templates={catalog.activeTemplates ?? []} />}
         </div>
 
-        <PreviewBar result={result} onClearAll={handleClearAll} />
+        {activeCategory !== 'templates' && (
+          <PreviewBar result={result} onClearAll={handleClearAll} />
+        )}
       </main>
     </div>
   );

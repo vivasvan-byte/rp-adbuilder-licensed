@@ -101,15 +101,15 @@ export function AutoPanel({ state, catalog, onChange }: AutoPanelProps) {
   }, [allVehicles, state.secondVehicleCategory, aliasMap]);
 
   const primaryRecord = useMemo(
-    () => resolveFromCatalog(state.selectedVehicle || state.vehicleQuery),
+    () => resolveFromCatalog(state.selectedVehicle),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.selectedVehicle, state.vehicleQuery, allVehicles, catalog]
+    [state.selectedVehicle, allVehicles, catalog]
   );
 
   const secondaryRecord = useMemo(
-    () => resolveFromCatalog(state.secondVehicle || state.secondVehicleQuery),
+    () => resolveFromCatalog(state.secondVehicle),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.secondVehicle, state.secondVehicleQuery, allVehicles, catalog]
+    [state.secondVehicle, allVehicles, catalog]
   );
 
   return (
@@ -177,8 +177,6 @@ export function AutoPanel({ state, catalog, onChange }: AutoPanelProps) {
             placeholder={`Search ${state.vehicleCategory} (e.g. Ubermacht M5, Albany Escalade, Buzzard)...`}
             value={state.selectedVehicle}
             options={primaryOptions}
-            allowCustomQuery
-            onQueryChange={(q) => patch({ vehicleQuery: q })}
             onChange={(val) => patch({ selectedVehicle: val, vehicleQuery: '' })}
             helperText={
               primaryRecord
@@ -202,7 +200,7 @@ export function AutoPanel({ state, catalog, onChange }: AutoPanelProps) {
           <select
             id="auto-generic-fallback"
             value={state.genericFallback}
-            disabled={Boolean(state.selectedVehicle || state.vehicleQuery)}
+            disabled={Boolean(state.selectedVehicle)}
             onChange={(e) => patch({ genericFallback: e.target.value as GenericVehicleType })}
             className="w-full rounded-lg border border-zinc-800 bg-[#101114] px-3 py-2 text-sm text-zinc-100 outline-none focus:border-[#38BDF8] disabled:opacity-50"
           >
@@ -226,8 +224,6 @@ export function AutoPanel({ state, catalog, onChange }: AutoPanelProps) {
                 placeholder="Search target vehicle (e.g. Grotti Itali 458)..."
                 value={state.secondVehicle}
                 options={secondaryOptions}
-                allowCustomQuery
-                onQueryChange={(q) => patch({ secondVehicleQuery: q })}
                 onChange={(val) => patch({ secondVehicle: val, secondVehicleQuery: '' })}
                 helperText={
                   secondaryRecord?.stateValue
@@ -247,7 +243,7 @@ export function AutoPanel({ state, catalog, onChange }: AutoPanelProps) {
               <select
                 id="auto-second-generic"
                 value={state.secondGenericFallback}
-                disabled={Boolean(state.secondVehicle || state.secondVehicleQuery)}
+                disabled={Boolean(state.secondVehicle)}
                 onChange={(e) =>
                   patch({ secondGenericFallback: e.target.value as GenericVehicleType | '' })
                 }

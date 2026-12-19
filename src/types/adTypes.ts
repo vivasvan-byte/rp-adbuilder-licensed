@@ -5,7 +5,8 @@ export type AdCategory =
   | 'business'
   | 'work'
   | 'dating'
-  | 'services';
+  | 'services'
+  | 'templates';
 
 export type ValidationSeverity = 'error' | 'warning' | 'manual_verification';
 
@@ -56,6 +57,7 @@ export interface ProtectedCatalog {
       variants: string[] | null;
       typeRange: { min: number; max: number } | null;
       fixedColor: string | null;
+      vipTypes?: string[];
     }>;
   };
   clothing: {
@@ -89,6 +91,7 @@ export interface ProtectedCatalog {
     generalJobs: Array<{ name: string; plural: string; aliases?: string[] }>;
   };
   datingPermittedTypes: Array<{ id: string; label: string; template: string }>;
+  activeTemplates?: ActiveTemplateRecord[];
 }
 
 // Category States & Initial Defaults
@@ -219,6 +222,8 @@ export type ClothingAdjective =
   | 'affordable';
 export type ClothingGender = '' | 'men' | 'women';
 
+export type VipDurationType = '' | '7' | '15' | '30';
+
 export interface ItemSlotState {
   source: 'item' | 'clothing' | 'classification';
   selectedName: string;
@@ -227,6 +232,7 @@ export interface ItemSlotState {
   quantity: string;
   usePlural: boolean;
   inBulk: boolean;
+  vipType?: VipDurationType;
   variantValue: string;
   secondVersionValue: string;
   luminous: boolean;
@@ -264,6 +270,7 @@ export const EMPTY_ITEM_SLOT: ItemSlotState = {
   quantity: '',
   usePlural: false,
   inBulk: false,
+  vipType: '',
   variantValue: '',
   secondVersionValue: '',
   luminous: false,
@@ -396,6 +403,15 @@ export interface ApprovedTemplateEntry {
   businessNumber?: string;
   templateText: string;
   discountPercent?: number;
+}
+
+export interface ActiveTemplateRecord {
+  id: string;
+  title: string;
+  text: string;
+  category: string;
+  group: string;
+  expiresOn?: string;
 }
 
 export interface ServicesState {

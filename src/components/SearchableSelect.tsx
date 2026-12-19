@@ -46,6 +46,7 @@ export function SearchableSelect({
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
+        setQuery('');
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -76,10 +77,9 @@ export function SearchableSelect({
       query.trim() && opt.searchTerms
         ? opt.searchTerms.find((t) => t.toLowerCase().includes(query.trim().toLowerCase()))
         : undefined;
-    onChange(opt.value, matchedAlias);
     setQuery('');
-    onQueryChange?.('');
     setOpen(false);
+    onChange(opt.value, matchedAlias);
   };
 
   const displayValue = open ? query : selectedOption?.label ?? value;
@@ -112,8 +112,8 @@ export function SearchableSelect({
             setOpen(true);
             setActiveIndex(0);
             onQueryChange?.(next);
-            if (allowCustomQuery) {
-              onChange(next);
+            if (allowCustomQuery && next === '') {
+              onChange('');
             }
           }}
           onKeyDown={(e) => {
@@ -134,6 +134,7 @@ export function SearchableSelect({
               handleSelect(filtered[activeIndex]);
             } else if (e.key === 'Escape') {
               setOpen(false);
+              setQuery('');
             }
           }}
           className="w-full rounded-lg border border-zinc-800 bg-[#101114] py-2 pl-9 pr-14 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-colors focus:border-[#38BDF8]"
@@ -144,9 +145,8 @@ export function SearchableSelect({
             aria-label={`Clear ${label}`}
             onClick={() => {
               setQuery('');
-              onQueryChange?.('');
-              onChange('');
               setOpen(false);
+              onChange('');
             }}
             className="absolute right-8 rounded p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
           >

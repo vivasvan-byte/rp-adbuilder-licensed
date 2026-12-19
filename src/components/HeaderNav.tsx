@@ -3,6 +3,7 @@ import {
   Building2,
   Car,
   FileCheck2,
+  FileText,
   Heart,
   Home,
   LogOut,
@@ -27,6 +28,7 @@ const TABS: Array<{ id: AdCategory; label: string; icon: typeof Home }> = [
   { id: 'work', label: 'Work', icon: Briefcase },
   { id: 'dating', label: 'Dating', icon: Heart },
   { id: 'services', label: 'Services & Discounts', icon: FileCheck2 },
+  { id: 'templates', label: 'Templates', icon: FileText },
 ];
 
 export function HeaderNav({

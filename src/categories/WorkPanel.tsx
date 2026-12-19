@@ -104,7 +104,6 @@ export function WorkPanel({ state, catalog, onChange }: WorkPanelProps) {
               placeholder="Search permitted jobs (e.g. driver, DJ, lawyer, bodyguard)..."
               value={state.jobName}
               options={generalJobOptions}
-              allowCustomQuery
               onChange={(val) => patch({ jobName: val })}
             />
           </div>

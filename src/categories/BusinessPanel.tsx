@@ -85,7 +85,6 @@ export function BusinessPanel({ state, catalog, onChange }: BusinessPanelProps) 
             placeholder="Search business (e.g. 24/7 Store, Burger Shop, Plantation)..."
             value={state.businessType}
             options={businessOptions}
-            allowCustomQuery
             onChange={(val) => patch({ businessType: val || 'private_business' })}
           />
         </div>
