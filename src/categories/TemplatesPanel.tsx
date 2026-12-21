@@ -1,3 +1,4 @@
+import { straightQuotes } from '../adFormatting';
 import { Check, Copy, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ActiveTemplateRecord } from '../types/adTypes';
@@ -26,7 +27,7 @@ export function TemplatesPanel({ templates }: TemplatesPanelProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const safeTemplates = useMemo(
-    () => (Array.isArray(templates) ? templates.filter((t) => t && typeof t.text === 'string') : []),
+    () => (Array.isArray(templates) ? templates.filter((t) => t && typeof t.text === 'string').map(t => ({ ...t, text: straightQuotes(t.text) })) : []),
     [templates]
   );
 

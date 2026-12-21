@@ -6,7 +6,7 @@ const INSTALL_ID_KEY = 'rpad_browser_install_id';
 
 const IS_PROD = Boolean(import.meta.env.PROD);
 const RAW_API_URL = (import.meta.env.VITE_LICENSE_API_URL as string | undefined)?.trim() ?? '';
-const API_BASE = RAW_API_URL || (IS_PROD ? '' : 'http://127.0.0.1:8787');
+const API_BASE = RAW_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8787' : '');
 const SUPABASE_ANON_KEY =
   (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
 

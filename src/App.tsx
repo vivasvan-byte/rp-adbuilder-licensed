@@ -1,3 +1,4 @@
+import { clothingTypes } from './adFormatting';
 import { useCallback, useEffect, useState } from 'react';
 import { AutoPanel } from './categories/AutoPanel';
 import { BusinessPanel } from './categories/BusinessPanel';
@@ -151,6 +152,12 @@ export function App() {
   // Authenticated backend session verification + updated policy generation on every change
   useEffect(() => {
     if (!licenseSession || !catalog || activeCategory === 'templates') return;
+    if (activeCategory === 'items' && (items.mode === 'standard' ||
+        (['beach_market', 'private_stall'].includes(items.mode) && !items.varietyOfItems)) &&
+        items.slots.some(slot => slot.source === 'clothing' && clothingTypes(slot.typeNumber) === null)) {
+      setResult(EMPTY_RESULT);
+      return;
+    }
     let cancelled = false;
 
     const currentPayload =

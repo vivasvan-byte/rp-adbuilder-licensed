@@ -170,7 +170,7 @@ describe('RPAdBuilder-Licensed Frontend UI & Server-Side Integration', () => {
     fireEvent.change(carInput, { target: { value: 'Albany' } });
     fireEvent.mouseDown(screen.getByText('Albany Cassian'));
     await waitFor(() => {
-      expect(screen.getByTestId('ad-preview')).toHaveTextContent('Selling “Albany Cassian”. Price: Negotiable.');
+      expect(screen.getByTestId('ad-preview')).toHaveTextContent('Selling "Albany Cassian". Price: Negotiable.');
     });
 
     // 2. Items: VIP 1 + Type 7

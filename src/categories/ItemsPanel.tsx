@@ -1,3 +1,4 @@
+import { clothingTypes, percentages } from '../adFormatting';
 import { Plus, Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
 import { SearchableSelect, SearchableOption } from '../components/SearchableSelect';
@@ -614,7 +615,31 @@ export function ItemsPanel({ state, catalog, onChange }: ItemsPanelProps) {
                       </label>
                     </div>
 
-                    {selectedItem.variants && (
+                    {selectedItem.variantType === 'percentage' && selectedItem.subCategory === 'juices' ? (
+                      <fieldset>
+                        <legend className="mb-1 text-xs text-zinc-400">Variation</legend>
+                        <div className="flex flex-wrap gap-2">
+                          {percentages.map(percent => (
+                            <label key={percent} className="inline-flex cursor-pointer items-center gap-1 text-xs text-zinc-200">
+                              <input
+                                type="checkbox"
+                                className="accent-[#38BDF8]"
+                                checked={slot.variantValue.split(',').includes(percent)}
+                                onChange={e => {
+                                  const selected = slot.variantValue.split(',');
+                                  updateSlot(idx, {
+                                    variantValue: percentages.filter(value =>
+                                      value === percent ? e.target.checked : selected.includes(value)
+                                    ).join(','),
+                                  });
+                                }}
+                              />
+                              {percent}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    ) : selectedItem.variants && (
                       <div>
                         <label className="mb-1 block text-xs text-zinc-400">Variation</label>
                         <select
@@ -754,12 +779,22 @@ export function ItemsPanel({ state, catalog, onChange }: ItemsPanelProps) {
                       <label className="mb-1 block text-xs text-zinc-400">Of Type №</label>
                       <input
                         type="text"
-                        inputMode="numeric"
+                        aria-label="Of Type №"
+                        aria-invalid={clothingTypes(slot.typeNumber) === null}
+                        onBlur={() => {
+                          const types = clothingTypes(slot.typeNumber);
+                          if (types) updateSlot(idx, { typeNumber: types.join(', ') });
+                        }}
                         value={slot.typeNumber}
                         onChange={(e) => updateSlot(idx, { typeNumber: e.target.value })}
-                        placeholder="e.g. 2"
+                        placeholder="e.g. 2, 3, 5"
                         className="w-full rounded-lg border border-zinc-800 bg-[#191B20] px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-[#38BDF8]"
                       />
+                      {clothingTypes(slot.typeNumber) === null && (
+                        <p role="alert" className="mt-1 text-xs text-red-400">
+                          Enter positive whole numbers separated by commas.
+                        </p>
+                      )}
                     </div>
 
                     <div>

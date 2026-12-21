@@ -1,3 +1,4 @@
+import { straightQuotes } from '../adFormatting';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { EngineResult } from '../types/adTypes';
@@ -8,17 +9,18 @@ interface PreviewBarProps {
 }
 
 export function PreviewBar({ result, onClearAll }: PreviewBarProps) {
+  const text = straightQuotes(result.text);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    if (!result.text) return;
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(result.text);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
       const ta = document.createElement('textarea');
-      ta.value = result.text;
+      ta.value = text;
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
@@ -41,7 +43,7 @@ export function PreviewBar({ result, onClearAll }: PreviewBarProps) {
           data-testid="char-counter"
           className="rounded-md bg-zinc-800/90 px-2 py-0.5 text-xs font-medium tabular-nums text-zinc-300"
         >
-          {result.charCount} / 150 chars
+          {text.length} / 150 chars
         </span>
       </div>
 
@@ -49,8 +51,8 @@ export function PreviewBar({ result, onClearAll }: PreviewBarProps) {
         data-testid="ad-preview"
         className="min-h-[64px] rounded-lg border border-zinc-800 bg-[#101114] px-3.5 py-3 text-sm leading-relaxed text-zinc-100 select-all"
       >
-        {result.text ? (
-          result.text
+        {text ? (
+          text
         ) : (
           <span className="text-zinc-500">Your formatted LifeInvader advertisement will appear here.</span>
         )}
@@ -68,7 +70,7 @@ export function PreviewBar({ result, onClearAll }: PreviewBarProps) {
 
         <button
           type="button"
-          disabled={!result.text}
+          disabled={!text}
           onClick={handleCopy}
           className="inline-flex items-center gap-1.5 rounded-lg bg-[#38BDF8] px-4 py-2 text-xs font-semibold text-[#101114] transition-colors hover:bg-sky-300 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
         >
